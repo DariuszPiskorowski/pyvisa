@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from PyQt6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
     QLabel, QPushButton, QCheckBox, QLineEdit, QScrollArea,
-    QFrame, QTextEdit
+    QFrame, QTextEdit, QComboBox
 )
 from PyQt6.QtCore import Qt, QThread, pyqtSignal, QTimer, QSettings
 
@@ -349,6 +349,7 @@ class DevicePanel(QFrame):
 
         self.refresh_btn = QPushButton("⟳")
         self.refresh_btn.setObjectName("iconButton")
+        self.refresh_btn.setStyleSheet("color: #58A6FF;")
         self.refresh_btn.setFixedSize(28, 28)
         self.refresh_btn.setCursor(Qt.CursorShape.PointingHandCursor)
         header_layout.addWidget(self.refresh_btn)
@@ -936,6 +937,17 @@ class TerminalPanel(QFrame):
 
         header_layout.addStretch()
 
+        drive_label = QLabel("Save to:")
+        header_layout.addWidget(drive_label)
+
+        self.drive_combo = QComboBox()
+        self.drive_combo.setObjectName("driveCombo")
+        self.drive_combo.addItems([f"{chr(letter)}:" for letter in range(ord('C'), ord('Z') + 1)])
+        self.drive_combo.setCurrentText("D:")
+        self.drive_combo.setToolTip("Select the drive for the Oscilloscope folder")
+        self.drive_combo.setFixedWidth(70)
+        header_layout.addWidget(self.drive_combo)
+
         self.clear_btn = QPushButton("🗑")
         self.clear_btn.setObjectName("iconButton")
         self.clear_btn.setFixedSize(28, 28)
@@ -1026,6 +1038,7 @@ class MainWindow(QMainWindow):
 
         # Terminal panel
         self.terminal_panel = TerminalPanel()
+        self.terminal_panel.drive_combo.currentTextChanged.connect(self._save_ui_settings)
         main_layout.addWidget(self.terminal_panel, 1)
 
         # Footer
@@ -1147,10 +1160,14 @@ class MainWindow(QMainWindow):
         dmm_range_text = self.control_panel.get_dmm_measurement_range_text()
         dmm_apply_configuration = self.control_panel.get_dmm_apply_configuration()
         
-        # Default save folder
+        # Save to the selected drive; create the folder if needed.
         # folder = os.path.join(os.path.expanduser("~"), "Pictures", "Oscilloscope")
-        folder = r"D:\Oscilloscope"
-        os.makedirs(folder, exist_ok=True)
+        folder = self.terminal_panel.drive_combo.currentText() + r"\Oscilloscope"
+        try:
+            os.makedirs(folder, exist_ok=True)
+        except OSError as error:
+            self.terminal_panel.add_log("error", f"Cannot access {folder}: {error}")
+            return
 
         self.terminal_panel.add_log("info", f"Starting capture on {len(enabled_devices)} device(s)...")
 
@@ -1220,6 +1237,11 @@ class MainWindow(QMainWindow):
     def _load_ui_settings(self):
         self._loading_settings = True
         try:
+            drive = str(self.settings.value('ui/save_drive', 'D:') or 'D:').upper()
+            if self.terminal_panel.drive_combo.findText(drive) < 0:
+                drive = 'D:'
+            self.terminal_panel.drive_combo.setCurrentText(drive)
+
             scope_mode_raw = self.settings.value('ui/scope_mode', 0)
             try:
                 scope_mode = int(scope_mode_raw)
@@ -1247,6 +1269,7 @@ class MainWindow(QMainWindow):
     def _save_ui_settings(self):
         if self._loading_settings:
             return
+        self.settings.setValue('ui/save_drive', self.terminal_panel.drive_combo.currentText())
         self.settings.setValue('ui/scope_mode', self.control_panel.get_mode())
         self.settings.setValue('ui/timebase_text', self.control_panel.get_timebase_text())
         self.settings.setValue('ui/mm_mode', self.control_panel.get_mm_mode())
@@ -1297,6 +1320,14 @@ QMainWindow, QWidget {
 #panelTitle {
     font-weight: 500;
     color: #C9D1D9;
+}
+
+#driveCombo {
+    background-color: #21262D;
+    color: #C9D1D9;
+    border: 1px solid #30363D;
+    border-radius: 4px;
+    padding: 3px 4px;
 }
 
 #deviceCount {
