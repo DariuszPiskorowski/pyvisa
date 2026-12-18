@@ -1148,7 +1148,8 @@ class MainWindow(QMainWindow):
         dmm_apply_configuration = self.control_panel.get_dmm_apply_configuration()
         
         # Default save folder
-        folder = os.path.join(os.path.expanduser("~"), "Pictures", "Oscilloscope")
+        # folder = os.path.join(os.path.expanduser("~"), "Pictures", "Oscilloscope")
+        folder = r"D:\Oscilloscope"
         os.makedirs(folder, exist_ok=True)
 
         self.terminal_panel.add_log("info", f"Starting capture on {len(enabled_devices)} device(s)...")
