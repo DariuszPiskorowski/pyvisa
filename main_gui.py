@@ -349,6 +349,7 @@ class DevicePanel(QFrame):
 
         self.refresh_btn = QPushButton("⟳")
         self.refresh_btn.setObjectName("iconButton")
+        self.refresh_btn.setStyleSheet("color: #58A6FF;")
         self.refresh_btn.setFixedSize(28, 28)
         self.refresh_btn.setCursor(Qt.CursorShape.PointingHandCursor)
         header_layout.addWidget(self.refresh_btn)
