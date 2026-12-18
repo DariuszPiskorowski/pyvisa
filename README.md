@@ -91,7 +91,11 @@ pyinstaller oscilloscope_tool.spec --clean
     - Keithley DMM6500: Measurement type and range (Auto or manual)
 5. Click **"Take a Shot"** to trigger selected instruments
 
-Outputs are saved to `~/Pictures/Oscilloscope/` with timestamped filenames:
+Select a drive from **Save to** in the Console Output header. The choice is saved
+for the current Windows user and defaults to `D:`. Outputs are saved to the
+`Oscilloscope` folder on that drive (for example `E:\Oscilloscope`); the folder is
+created if needed. The selected drive must be available and writable.
+Files use timestamped filenames:
 
 - Oscilloscope screenshot files (`.png` / `.bmp`)
 - DMM6500 measurement result files (`.txt`)

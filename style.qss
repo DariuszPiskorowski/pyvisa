@@ -45,6 +45,14 @@ QMainWindow, QWidget {
     border-bottom: 1px solid #21262D;
 }
 
+#driveCombo {
+    background-color: #21262D;
+    color: #C9D1D9;
+    border: 1px solid #30363D;
+    border-radius: 4px;
+    padding: 3px 4px;
+}
+
 #panelTitle {
     font-weight: 500;
     font-size: 13px;
